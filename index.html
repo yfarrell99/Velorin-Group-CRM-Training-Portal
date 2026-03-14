@@ -1,0 +1,371 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  MessageSquare, 
+  Users, 
+  Calendar, 
+  Database, 
+  Briefcase, 
+  LayoutDashboard, 
+  CheckCircle, 
+  ArrowRight, 
+  PhoneCall, 
+  Clock, 
+  Download,
+  BookOpen,
+  Award
+} from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('modules');
+  const [selectedModule, setSelectedModule] = useState(0);
+  const [workflowProgress, setWorkflowProgress] = useState({});
+  const [quizStarted, setQuizStarted] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [quizFinished, setQuizFinished] = useState(false);
+
+  const modules = [
+    {
+      id: 1,
+      title: "Conversations",
+      icon: <MessageSquare className="w-6 h-6" />,
+      tagline: "One inbox, zero confusion",
+      content: "The unified messaging hub for SMS, Email, WhatsApp, and Facebook. 78% of customers buy from the first business that responds.",
+      details: ["Check at start of shift", "Check after every dialing session", "Respond within 5 minutes for HOT leads"],
+      kpi: "Response Rate Target: 90%+"
+    },
+    {
+      id: 2,
+      title: "Contacts",
+      icon: <Users className="w-6 h-6" />,
+      tagline: "The Master Database",
+      content: "Every lead lives here. Every automation depends on this data. Records must be clean and complete.",
+      details: ["Phone Number is mandatory", "Industry Tag is mandatory", "Without tags, automations WILL NOT fire"],
+      kpi: "Golden Rule: No lead left untagged"
+    },
+    {
+      id: 3,
+      title: "Calendars",
+      icon: <Calendar className="w-6 h-6" />,
+      tagline: "Automated Booking",
+      content: "Turn warm interest into confirmed demos without back-and-forth scheduling.",
+      details: ["Send link if lead can't talk NOW", "Use Round Robin for team sales", "Set buffers between meetings"],
+      kpi: "Conversion Goal: Warm VSL -> Booked Demo"
+    },
+    {
+      id: 4,
+      title: "Media Storage",
+      icon: <Database className="w-6 h-6" />,
+      tagline: "Central Asset Library",
+      content: "Upload once, use everywhere. Stores VSLs, training modules, logos, and proposal PDFs.",
+      details: ["Organize by folder: Training / Brand / Sales", "Directly share files in Conversations", "Host VSL video here"],
+      kpi: "Accessibility: Reps have 24/7 access to assets"
+    },
+    {
+      id: 5,
+      title: "Opportunities",
+      icon: <Briefcase className="w-6 h-6" />,
+      tagline: "Visual Sales Pipeline",
+      content: "Kanban board tracking deals from New Lead to Won. Revenue transparency for the whole team.",
+      details: ["Create opportunity AFTER every interested call", "Enter exact Deal Value for forecasting", "Move stages immediately after calls"],
+      kpi: "Pipeline Health: No stale deals allowed"
+    },
+    {
+      id: 6,
+      title: "Dashboard",
+      icon: <LayoutDashboard className="w-6 h-6" />,
+      tagline: "The Command Center",
+      content: "Real-time health metrics. Measure leads, speed, and close rates without guesswork.",
+      details: ["Monday Morning Ritual: Check 5 KPIs", "Target Close Rate: 30%+", "Keep Missed Call Rate under 10%"],
+      kpi: "Data-Driven: 1 decision per week based on KPIs"
+    }
+  ];
+
+  const workflow = [
+    { time: "8:00 AM", task: "Dashboard Check", desc: "Review missed calls and response rates." },
+    { time: "8:15 AM", task: "Conversations Inbox", desc: "Clear overnight texts and email replies." },
+    { time: "8:30 AM", task: "Opportunities Review", desc: "Move deals and add notes to active cards." },
+    { time: "9:00 AM", task: "Kixie Dialing", desc: "Start auto-dialer session (Target: 200+ calls)." },
+    { time: "During Calls", task: "Create Opportunities", desc: "Add deals immediately for interested leads." },
+    { time: "After Session", task: "Update Pipeline", desc: "Tag contacts and update deal stages." },
+    { time: "End of Day", task: "Calendar Links", desc: "Send follow-up links to warm leads." }
+  ];
+
+  const quizQuestions = [
+    {
+      q: "Which two items are MANDATORY for a contact to trigger automated follow-ups?",
+      options: ["Email and Address", "Phone Number and Industry Tag", "First Name and Source", "Profile Picture and Note"],
+      correct: 1
+    },
+    {
+      q: "What is the target Response Rate for new leads?",
+      options: ["50%", "75%", "90%+", "100%"],
+      correct: 2
+    },
+    {
+      q: "When should an Opportunity record be created?",
+      options: ["Only when a deal is closed", "At the end of the week", "Immediately after an interested call", "Never, it's optional"],
+      correct: 2
+    },
+    {
+      q: "What is the recommended Monday Morning Ritual?",
+      options: ["Clean the desk", "Check the Dashboard for 5 KPIs", "Call 500 cold leads", "Send emails to everyone"],
+      correct: 1
+    }
+  ];
+
+  const handleQuizAnswer = (idx) => {
+    setAnswers({ ...answers, [currentQuestion]: idx });
+    if (currentQuestion < quizQuestions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    } else {
+      setQuizFinished(true);
+    }
+  };
+
+  const calculateScore = () => {
+    let score = 0;
+    quizQuestions.forEach((q, i) => {
+      if (answers[i] === q.correct) score++;
+    });
+    return (score / quizQuestions.length) * 100;
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans p-4 md:p-8">
+      {/* Header */}
+      <header className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-900/20">
+            <Award className="text-white w-8 h-8" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Velorin Group</h1>
+            <p className="text-slate-400 text-sm uppercase tracking-widest font-semibold">CRM Sales Academy 2026</p>
+          </div>
+        </div>
+        
+        <nav className="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button 
+            onClick={() => setActiveTab('modules')}
+            className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === 'modules' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+          >
+            Modules
+          </button>
+          <button 
+            onClick={() => setActiveTab('workflow')}
+            className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === 'workflow' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+          >
+            Daily Workflow
+          </button>
+          <button 
+            onClick={() => setActiveTab('certification')}
+            className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === 'certification' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+          >
+            Certification
+          </button>
+        </nav>
+      </header>
+
+      <main className="max-w-6xl mx-auto">
+        {activeTab === 'modules' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Sidebar Module List */}
+            <div className="lg:col-span-4 space-y-3">
+              {modules.map((mod, idx) => (
+                <button
+                  key={mod.id}
+                  onClick={() => setSelectedModule(idx)}
+                  className={`w-full flex items-center gap-4 p-4 rounded-xl border transition-all text-left ${selectedModule === idx ? 'bg-blue-600/10 border-blue-500 text-blue-400 shadow-xl' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'}`}
+                >
+                  <div className={`p-2 rounded-lg ${selectedModule === idx ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'}`}>
+                    {mod.icon}
+                  </div>
+                  <div>
+                    <h3 className="font-bold">{mod.title}</h3>
+                    <p className="text-xs opacity-70">{mod.tagline}</p>
+                  </div>
+                  {selectedModule === idx && <ArrowRight className="ml-auto w-4 h-4" />}
+                </button>
+              ))}
+            </div>
+
+            {/* Module Detail View */}
+            <div className="lg:col-span-8 bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-8 opacity-5">
+                {React.cloneElement(modules[selectedModule].icon, { size: 120 })}
+              </div>
+              
+              <div className="relative z-10">
+                <span className="text-blue-500 font-bold text-sm tracking-widest uppercase mb-4 block">Module 0{modules[selectedModule].id}</span>
+                <h2 className="text-4xl font-extrabold mb-4">{modules[selectedModule].title}</h2>
+                <p className="text-xl text-slate-300 mb-8 leading-relaxed max-w-2xl">
+                  {modules[selectedModule].content}
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                  <div className="space-y-4">
+                    <h4 className="text-slate-100 font-bold flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-blue-500" /> Key Actions
+                    </h4>
+                    <ul className="space-y-3">
+                      {modules[selectedModule].details.map((item, i) => (
+                        <li key={i} className="flex items-start gap-3 text-slate-400 bg-slate-950/50 p-3 rounded-lg border border-slate-800">
+                          <CheckCircle className="w-4 h-4 text-emerald-500 mt-1 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="bg-blue-600/10 border border-blue-500/30 rounded-2xl p-6 flex flex-col justify-center items-center text-center">
+                    <h4 className="text-blue-400 font-bold text-sm uppercase mb-2">Primary Goal</h4>
+                    <p className="text-2xl font-bold text-slate-100">{modules[selectedModule].kpi}</p>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <button onClick={() => setSelectedModule((selectedModule + 1) % modules.length)} className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-all flex items-center gap-2">
+                    Next Section <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'workflow' && (
+          <div className="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
+            <div className="bg-blue-600 p-8 text-white">
+              <h2 className="text-3xl font-extrabold mb-2">The Daily CRM Workflow</h2>
+              <p className="opacity-80">Follow this exact sequence to hit 5–10 closes per day. Discipline beats talent.</p>
+            </div>
+            <div className="p-8">
+              <div className="space-y-4">
+                {workflow.map((item, idx) => (
+                  <div 
+                    key={idx}
+                    onClick={() => setWorkflowProgress({ ...workflowProgress, [idx]: !workflowProgress[idx] })}
+                    className={`flex flex-col md:flex-row md:items-center gap-4 p-5 rounded-2xl border cursor-pointer transition-all ${workflowProgress[idx] ? 'bg-emerald-500/10 border-emerald-500/30 opacity-60' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}`}
+                  >
+                    <div className={`w-20 text-center font-mono font-bold py-1 rounded flex items-center gap-2 ${workflowProgress[idx] ? 'text-emerald-500' : 'text-blue-500'}`}>
+                      {workflowProgress[idx] ? <CheckCircle className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                      {item.time}
+                    </div>
+                    <div className="flex-1">
+                      <h4 className={`text-lg font-bold ${workflowProgress[idx] ? 'line-through' : ''}`}>{item.task}</h4>
+                      <p className="text-slate-400 text-sm">{item.desc}</p>
+                    </div>
+                    <div className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider ${workflowProgress[idx] ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'}`}>
+                      {workflowProgress[idx] ? 'Complete' : 'Pending'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'certification' && (
+          <div className="max-w-2xl mx-auto">
+            {!quizStarted ? (
+              <div className="bg-slate-900 rounded-3xl border border-slate-800 p-12 text-center shadow-2xl">
+                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-blue-900/40">
+                  <Award className="text-white w-10 h-10" />
+                </div>
+                <h2 className="text-3xl font-extrabold mb-4">Velorin Sales Certification 2026</h2>
+                <p className="text-slate-400 mb-8 leading-relaxed">
+                  Ready to go live on the phones? Complete this quick knowledge check to verify you understand the CRM workflows. A score of 100% is required.
+                </p>
+                <button 
+                  onClick={() => setQuizStarted(true)}
+                  className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold transition-all text-lg shadow-lg"
+                >
+                  Begin Assessment
+                </button>
+              </div>
+            ) : quizFinished ? (
+              <div className="bg-slate-900 rounded-3xl border border-slate-800 p-12 text-center shadow-2xl">
+                {calculateScore() === 100 ? (
+                  <>
+                    <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <CheckCircle className="text-white w-10 h-10" />
+                    </div>
+                    <h2 className="text-3xl font-extrabold mb-2 text-emerald-400">Certified Professional</h2>
+                    <p className="text-slate-300 mb-8">You passed with 100%! You are ready to start closing deals.</p>
+                    <div className="bg-slate-950 p-6 rounded-2xl border border-slate-800 mb-8 text-left">
+                      <p className="text-slate-400 text-sm mb-1 uppercase tracking-tighter">Candidate ID</p>
+                      <p className="font-mono text-blue-400">VELORIN-REP-26-{Math.floor(Math.random() * 90000 + 10000)}</p>
+                    </div>
+                    <button 
+                      onClick={() => {setQuizFinished(false); setQuizStarted(false); setCurrentQuestion(0); setAnswers({});}}
+                      className="w-full py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-bold transition-all"
+                    >
+                      Restart Training
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-20 h-20 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <Clock className="text-white w-10 h-10" />
+                    </div>
+                    <h2 className="text-3xl font-extrabold mb-2 text-red-400">Almost There</h2>
+                    <p className="text-slate-300 mb-8">You scored {calculateScore()}%. Review the modules and try again to hit 100%.</p>
+                    <button 
+                      onClick={() => {setQuizFinished(false); setQuizStarted(true); setCurrentQuestion(0); setAnswers({});}}
+                      className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold transition-all shadow-lg"
+                    >
+                      Try Assessment Again
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="bg-slate-900 rounded-3xl border border-slate-800 p-8 shadow-2xl">
+                <div className="flex justify-between items-center mb-8">
+                  <span className="text-blue-500 font-bold uppercase tracking-widest text-sm">Question {currentQuestion + 1} of {quizQuestions.length}</span>
+                  <div className="w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-blue-600 transition-all duration-300" 
+                      style={{ width: `${((currentQuestion) / quizQuestions.length) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+                <h3 className="text-2xl font-bold mb-8 leading-tight">{quizQuestions[currentQuestion].q}</h3>
+                <div className="space-y-3">
+                  {quizQuestions[currentQuestion].options.map((opt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleQuizAnswer(idx)}
+                      className="w-full p-5 rounded-2xl border border-slate-800 bg-slate-950 text-left hover:border-blue-500 hover:bg-blue-600/5 transition-all group"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-8 h-8 rounded-full border border-slate-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:border-blue-600 transition-all font-bold text-sm">
+                          {String.fromCharCode(65 + idx)}
+                        </div>
+                        <span className="text-lg font-medium">{opt}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer className="max-w-6xl mx-auto mt-20 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-sm">
+        <p>© 2026 Velorin Group Internal Training. All Rights Reserved.</p>
+        <div className="flex gap-8">
+          <a href="#" className="hover:text-blue-500 transition-colors flex items-center gap-2">
+            <Download className="w-4 h-4" /> Download PDF Guide
+          </a>
+          <a href="#" className="hover:text-blue-500 transition-colors flex items-center gap-2">
+            <PhoneCall className="w-4 h-4" /> Live Support
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
